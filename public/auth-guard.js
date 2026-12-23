@@ -7,7 +7,7 @@
  *
  * HOW IT IS WIRED IN (public/index.html), already in place at the top of <head>:
  *
- *   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+ *   <script src="./vendor/supabase/supabase.js"></script>
  *   <script src="./auth-guard.js"></script>
  *
  * It exposes its signed-in client as window.sbAuthClient so supabaseAPI.js

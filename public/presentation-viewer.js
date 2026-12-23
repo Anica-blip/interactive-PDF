@@ -5,7 +5,7 @@
  */
 
 // PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdfjs/pdf.worker.min.js';
 
 // Global state
 let currentPage = 1;
@@ -627,7 +627,7 @@ function renderInteractiveElements(pageDiv, elements, pageWidth, pageHeight) {
             let buttonImage = element.imagePath || element.image;
             if (buttonImage && !buttonImage.startsWith('http')) {
                 // Convert relative path to full interactive-pdf GitHub Pages URL with /public/ directory
-                buttonImage = 'https://anica-blip.github.io/interactive-PDF/public' + (buttonImage.startsWith('/') ? buttonImage : '/' + buttonImage);
+                buttonImage = 'https://builder.3c-public-library.org' + (buttonImage.startsWith('/') ? buttonImage : '/' + buttonImage);
                 console.log(`   🔗 Using interactive-pdf repo URL: ${buttonImage}`);
             }
             
@@ -801,7 +801,7 @@ function renderInteractiveElements(pageDiv, elements, pageWidth, pageHeight) {
             let emojiImage = element.imagePath || element.image;
             if (emojiImage && !emojiImage.startsWith('http')) {
                 // Convert relative path to full interactive-pdf GitHub Pages URL
-                emojiImage = 'https://anica-blip.github.io/interactive-PDF/public' + (emojiImage.startsWith('/') ? emojiImage : '/' + emojiImage);
+                emojiImage = 'https://builder.3c-public-library.org' + (emojiImage.startsWith('/') ? emojiImage : '/' + emojiImage);
                 console.log(`   🔗 Using interactive-pdf repo URL: ${emojiImage}`);
             }
             

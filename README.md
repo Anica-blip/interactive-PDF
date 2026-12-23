@@ -33,19 +33,23 @@ Together, they create a balanced environment for growth, learning, and progressi
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-orange)](https://pages.cloudflare.com/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-orange)](https://workers.cloudflare.com/)
 
-Create interactive PDF flipbooks with:
-- **Drag-and-drop interface** - Visual page builder
-- **Multiple pages** - Build multi-page documents
-- **Interactive elements** - Buttons, hotspots, links
-- **Embedded media** - Videos (Cloudflare Stream), images, audio
-- **3C Branded assets** - Pre-loaded 3C buttons and emoji badges
-- **Version control** - Track versions (v1.0, v1.1, etc.)
-- **Cloud storage** - Automatic upload to R2
+An owner-only builder for interactive PDF flipbooks. The owner signs in, builds the pages, saves the project, generates the PDF, and readers open it in a public viewer.
+
+- **Page builder** - Add pages, upload a background image per page, navigate by thumbnails
+- **Interactive elements** - Buttons, invisible hotspots, links
+- **Embedded media** - Videos, images and audio, uploaded to R2 (up to about 100 MB each; a larger file is put in the bucket and added by its link)
+- **3C branded assets** - Pre-loaded 3C buttons and emoji badges, plus custom uploads
+- **Version number** - A version field (v1.0) with a button that raises it (v1.0 to v1.1)
+- **Saved projects** - Save a project; the Projects page lists them and opens one in the builder to keep editing
 - **Live preview** - Preview before generating
+- **Viewers** - Flipbook viewer, standard viewer and presentation viewer (public, no sign-in)
 
 ---
 
 ## 🚀 How to Use
+
+### 0. Sign in
+The builder is owner only. Opening `https://builder.3c-public-library.org` signs you in with GitHub through Supabase; any other account is signed out again.
 
 ### 1. Create Pages
 - Click "Add Page" to create a new page
@@ -56,159 +60,151 @@ Create interactive PDF flipbooks with:
 
 **3C Buttons:**
 - Generic, ClubHouse, Training, Reframe
-- Click button → Enter URL → Button added to library
+- Click button, enter a URL, button added to the library
 
 **3C Emoji Badges:**
-- ClubHouse, Training, Diamond
+- ClubHouse, Training, Diamond (and more under the emoji folders)
 - Decorative or clickable
 
 **Media:**
-- Upload videos → Auto-uploaded to Cloudflare Stream
-- Upload images → Stored in R2
+- Upload videos: stored in R2 (the builder does not use Cloudflare Stream for uploads)
+- Upload images: stored in R2
 - Add media URLs directly
 
 **Interactive Elements:**
-- Add Button → Visible clickable button
-- Add Hotspot → Invisible click area
+- Add Button: visible clickable button
+- Add Hotspot: invisible click area
 
 ### 3. Position Elements
 - Drag elements anywhere on the page
-- Resize using corner handle
-- Delete using trash icon
-- Elements can be positioned freely in all directions
+- Resize using the corner handle
+- Delete using the trash icon
 
 ### 4. Configure Settings
-- **Flipbook Title** - Name your project
-- **Version Number** - Track versions (auto-increment)
-- **Folder Organization** - Organize in R2 folders
+- **Title and Author** - required to save
+- **Version Number** - raise it with the button next to the field
+- **Folder and Subfolder** - decide where the PDF is filed in R2 (a path preview is shown)
 - **Page Size** - A4, Letter, Legal
 - **Orientation** - Portrait or Landscape
 
 ### 5. Generate PDF
 - Click "Preview" to review all pages
 - Click "Generate PDF" when ready
-- Download generated PDF
-- View in flipbook viewer
+- View it in the flipbook viewer
 
 ---
 
 ## 📁 Projects & Storage
 
-### Save/Load Drafts
-- **Save Draft** - Saves to browser localStorage
-- **Load Draft** - Restores saved work
-- **Auto-save** - Saves every 30 seconds
+### Save Draft, Projects and Export
+- **Save Draft** is manual. Title, author and folder name are required, and at least one page. Auto-save is switched off in the code (large projects timed out the database).
+- Saving puts the project file (JSON) in R2 as `interactive-pdf/2026/drafts/<project id>.json` and writes a row for it in the Supabase table `pdf_projects`. The table is the list of projects; the file in R2 is the project itself.
+- **Projects** (`projects.html`) is its own page. It lists everything in the `pdf_projects` table. Click a project and it opens in the builder (`index.html?project=<id>`) for editing.
+- **Export** (top bar of the builder) works from the screen only: it downloads what is open in the builder as a `.json` file. It reads nothing from R2 or Supabase, and it is not connected to the save process. The project must have been saved once.
+- The old "Load Draft" button is switched off; projects are opened from Projects.
 
-### My Projects
-- View all saved PDFs in Supabase
-- Load existing projects to edit
-- Track versions and metadata
-
-### R2 Storage Structure
+### R2 Storage (bucket `3c-library-files`)
 ```
-/interactive-pdfs/2026/flipbooks/
-  /{folder-name}/
-    /{subfolder-name}/
-      /{title}-v1.0.pdf
-      /{title}-v1.0-manifest.json
+interactive-pdf/2026/drafts/<project id>.json
+interactive-pdf/2026/flipbook/<folder>/<subfolder>/<title>-v1.0.pdf
 ```
+The second line is the path the builder shows before generating. Media uploads go to the same bucket through the Worker.
 
 ---
 
 ## 🎬 Viewing Interactive PDFs
 
+All viewers are public (no sign-in). Readers get the files straight from `files.3c-public-library.org`.
+
 ### Flipbook Viewer
-**URL:** `https://builder.3c-public-library.org/flipbook.html`
+`https://builder.3c-public-library.org/flipbook.html?pdf=YOUR_PDF_URL`
 
-**Features:**
-- Magazine-style page turning
-- Touch/swipe support
-- Fullscreen mode
-- Embedded video playback
-- Interactive hotspots
-
-**Usage:**
-```
-https://builder.3c-public-library.org/flipbook.html?pdf=YOUR_PDF_URL
-```
+- Magazine-style page turning, touch and swipe, fullscreen
+- Embedded video playback, interactive hotspots
 
 ### Standard Viewer
-**URL:** `https://builder.3c-public-library.org/viewer.html`
+`https://builder.3c-public-library.org/viewer.html?pdf=YOUR_PDF_URL&manifest=YOUR_MANIFEST_URL`
 
-**Features:**
-- Single-page navigation
-- Video overlay player
-- Keyboard shortcuts
-- Zoom controls
-- Hotspot detection
+- Single-page navigation, video overlay player
+- Keyboard shortcuts, zoom controls, hotspot detection
 
-**Usage:**
-```
-https://builder.3c-public-library.org/viewer.html?pdf=YOUR_PDF_URL&manifest=YOUR_MANIFEST_URL
-```
-
----
-
-## 🛠️ Technical Stack
-
-### Frontend (Cloudflare Pages)
-- **Framework:** Vanilla JavaScript
-- **UI:** TailwindCSS
-- **PDF Library:** pdf-lib
-- **Domain:** builder.3c-public-library.org
-- **Auto-deploys:** On every push to main branch
-
-### Backend (Cloudflare Workers)
-- **Runtime:** Cloudflare Workers
-- **Domain:** api.3c-public-library.org/pdf/*
-- **Storage:** R2 Bucket (3c-library-files)
-- **Video:** Cloudflare Stream integration
-
-### Database (Supabase)
-- **Tables:** pdfs, pdf_versions
-- **Features:** User projects, version tracking, metadata
+### Presentation Viewer
+`https://builder.3c-public-library.org/presentation-viewer.html` - the presentation view, opened from the builder's "View Presentation" button.
 
 ---
 
 ## 📂 Repository Structure
 
 ```
-interactive-PDF-main/
-├── public/                    # Frontend (Cloudflare Pages)
-│   ├── index.html            # Main builder interface
+interactive-PDF/
+├── public/                    # Frontend (Cloudflare Pages serves this folder)
+│   ├── index.html            # The builder (owner only)
+│   ├── login.html            # GitHub sign-in
+│   ├── auth-guard.js         # Owner check for the builder
 │   ├── app.js                # Builder logic
-│   ├── viewer.html           # PDF viewer
-│   ├── flipbook.html         # Flipbook viewer
+│   ├── supabaseAPI.js        # Saving and loading projects
+│   ├── config.js             # Public settings (Supabase URL and anon key, R2 address)
+│   ├── projects.html         # Projects (lists saved projects, opens one in the builder)
+│   ├── viewer.html / viewer.js
+│   ├── flipbook.html / flipbook.js
+│   ├── presentation-viewer.html / presentation-viewer.js
+│   ├── manifest-generator.js
+│   ├── _headers              # Cloudflare Pages headers
+│   ├── fonts.css, fonts/     # Open Sans for the sign-in page
+│   ├── vendor/               # Self-hosted libraries, icons and Tailwind CSS
+│   ├── favicon.png
 │   └── 3C Buttons/           # Brand assets
 │
-├── worker.js                 # Cloudflare Worker (API)
+├── worker.js                 # Cloudflare Worker (API, owner only)
 ├── wrangler.toml             # Worker config
-├── supabase-schema.sql       # Database schema
-│
 ├── .github/workflows/
 │   └── cloudflare-worker.yml # Worker deployment
 │
-├── README.md                  # This file
-└── SETUP.md                   # Infrastructure & deployment guide
+├── tailwind/                 # Tailwind build settings (see SETUP.md)
+├── DOC/                      # Reference docs and Supabase SQL (supabase-schema.sql is here)
+├── Cloudflare/               # Older copies of the Worker files
+├── 3C Buttons/               # Brand assets (root copy)
+├── auth-guard.js, login.html # Older sign-in copies in the repo root (not in public/)
+├── interactive-PDF-mainFINAL.zip  # Archive copy in the root
+│
+├── LEGAL_DISCLAIMER.md
+├── LICENSE
+├── README.md                 # This file
+└── SETUP.md                  # Infrastructure, sign-in and deployment guide
 ```
 
----
-
-## 🎨 Latest Updates
-
-**December 2, 2025:**
-- ✅ Fixed element dragging - elements can now move freely in all directions
-- ✅ Reduced page spacing from 10px to 5px for tighter layout
-- ✅ Fixed preview modal overflow issue
-- ✅ Deployment verified working correctly (both Worker and Pages)
+The repo root also holds older helper files (`pdf-generator.js`, `pdf-creator.js`, `server.js`, `dev-server.js` and others) that the live builder does not load.
 
 ---
 
-## 📚 Documentation
+## ⚙️ How It Is Built
 
-- **SETUP.md** - Infrastructure, Cloudflare, Supabase setup
-- **supabase-schema.sql** - Database schema
-- **DOC/** - Older reference docs (archived)
+- **Frontend:** vanilla JavaScript on Cloudflare Pages at `builder.3c-public-library.org`. Tailwind styling, icons, fonts and all libraries (jQuery, turn.js, pdf.js, jsPDF, the Supabase sign-in library) are copied into `public/vendor` and `public/fonts` and served from the app itself. The only outside script left is the Cloudflare Stream player in the viewers (SETUP.md section 3). New Tailwind class names need a rebuild of `vendor/tailwind.css` (command in SETUP.md).
+- **Worker:** `interactive-pdf-api` at `api.3c-public-library.org/pdf/*`. It handles uploads to R2 and lists and deletes files. It also has Cloudflare Stream routes, which the builder does not call. Deployed by GitHub Actions on a push that changes `worker.js` or `wrangler.toml`.
+- **Storage:** R2 bucket `3c-library-files`, public at `files.3c-public-library.org`.
+- **Database:** Supabase project Aurion 3C Mascot, table `pdf_projects`. The pages talk to it directly (the builder with the signed-in owner's login); there is no Edge Function.
+- **Sign-in:** GitHub through Supabase, owner only (see Security and Privacy).
+
+---
+
+## 🔐 Security and Privacy
+
+- **Owner only.** The builder hides itself until it has checked, through the Supabase function `is_owner()`, that the signed-in GitHub account is the owner. Anyone else is signed out and sent back to the sign-in page.
+- **The Worker is owner only too.** Every route except `/api/health` needs the owner's login token and asks `is_owner()` again. It only answers browsers on `builder.3c-public-library.org` and `interactive-pdf.pages.dev`.
+- **Database.** `pdf_projects` has row-level security switched on, with its policies set in Supabase (the SQL is in `DOC/supabase-owner-access.sql`).
+- **No secrets in the repo.** Only the public Supabase URL and anon key appear in the code, as designed. The Worker's own keys (Cloudflare Stream) are stored as Worker secrets.
+- **No third-party hosts for fonts, icons or libraries.** Visitors' browsers do not contact Google, a CDN or GitHub Pages to show the pages. The exceptions are video players: the Cloudflare Stream player script in the viewers, and YouTube or Vimeo when a project links a video from there.
+- **Public viewers.** Readers need no account. The builder keeps nothing about readers.
+
+---
+
+## 📖 Documentation
+
+- **[SETUP.md](./SETUP.md)** - Addresses, outside services, Supabase, Worker, sign-in, deployment, tests, open points
+- **[DOC/supabase-schema.sql](./DOC/supabase-schema.sql)** - Database schema (older design: five tables; only `pdf_projects` is used by the live app)
+- **[DOC/supabase-owner-access.sql](./DOC/supabase-owner-access.sql)** - Owner-only access rules for `pdf_projects`
+- **DOC/** - Other older reference notes
+- **[LEGAL_DISCLAIMER.md](./LEGAL_DISCLAIMER.md)** and **[LICENSE](./LICENSE)** - MIT License, see LICENSE for details
 
 ---
 
@@ -231,16 +227,9 @@ interactive-PDF-main/
 
 ---
 
-## 📝 License
-
-MIT License - See LICENSE file for details
-
----
-
-**Built for 3C Public Library**  
-**Deployed on Cloudflare**  
-**Last Updated:** December 2, 2025  
-**Created for 3C Public Library** by Anica
+**Built for 3C Public Library**
+**Deployed on Cloudflare**
+**Last Updated:** 23 December 2026
 
 ---
 

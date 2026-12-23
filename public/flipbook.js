@@ -5,7 +5,7 @@
  */
 
 // PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdfjs/pdf.worker.min.js';
 
 // Supabase configuration - read from config.js
 const SUPABASE_URL = window.ENV_CONFIG?.supabase?.url || '';
@@ -1125,7 +1125,7 @@ function renderInteractiveElements(pageDiv, elements, pageWidth, pageHeight) {
             // 3C Emoji with image from GitHub Pages
             let emojiImgSrc = element.imagePath || element.image;
             if (emojiImgSrc && !emojiImgSrc.startsWith('http')) {
-                emojiImgSrc = 'https://anica-blip.github.io/interactive-PDF/public' + (emojiImgSrc.startsWith('/') ? emojiImgSrc : '/' + emojiImgSrc);
+                emojiImgSrc = 'https://builder.3c-public-library.org' + (emojiImgSrc.startsWith('/') ? emojiImgSrc : '/' + emojiImgSrc);
             }
             
             if (emojiImgSrc) {

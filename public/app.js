@@ -1213,7 +1213,7 @@ function renderAssetLibrary() {
             // Convert relative button paths to full GitHub Pages URLs
             let buttonImgSrc = asset.imagePath;
             if (buttonImgSrc && !buttonImgSrc.startsWith('http')) {
-                buttonImgSrc = 'https://anica-blip.github.io/interactive-PDF/public' + (buttonImgSrc.startsWith('/') ? buttonImgSrc : '/' + buttonImgSrc);
+                buttonImgSrc = 'https://builder.3c-public-library.org' + (buttonImgSrc.startsWith('/') ? buttonImgSrc : '/' + buttonImgSrc);
             }
             assetDiv.innerHTML = `
                 <img src="${buttonImgSrc}" class="w-full h-16 object-contain rounded mb-1">
@@ -1224,7 +1224,7 @@ function renderAssetLibrary() {
             // Convert relative emoji paths to full GitHub Pages URLs
             let emojiImgSrc = asset.imagePath;
             if (emojiImgSrc && !emojiImgSrc.startsWith('http')) {
-                emojiImgSrc = 'https://anica-blip.github.io/interactive-PDF/public' + (emojiImgSrc.startsWith('/') ? emojiImgSrc : '/' + emojiImgSrc);
+                emojiImgSrc = 'https://builder.3c-public-library.org' + (emojiImgSrc.startsWith('/') ? emojiImgSrc : '/' + emojiImgSrc);
             }
             assetDiv.innerHTML = `
                 <img src="${emojiImgSrc}" class="w-full h-16 object-contain rounded-full mb-1" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22%3E😊%3C/text%3E%3C/svg%3E'">
@@ -1484,7 +1484,7 @@ function createElementDiv(element) {
         }
     } else if (element.type === 'video' || element.type === 'cloudflare-stream') {
         // Video element with thumbnail and play button overlay
-        const thumbnailUrl = element.thumbnailUrl || element.poster || 'https://via.placeholder.com/400x300/667eea/ffffff?text=Video';
+        const thumbnailUrl = element.thumbnailUrl || element.poster || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23667eea%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22white%22 font-family=%22sans-serif%22 font-size=%2236%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EVideo%3C/text%3E%3C/svg%3E';
         const videoUrl = element.url || element.videoUrl || element.mediaUrl || element.streamId || 'No URL';
         const videoTitle = element.text || element.title || 'Video';
         const lockIcon = element.locked ? 'fa-lock' : 'fa-lock-open';

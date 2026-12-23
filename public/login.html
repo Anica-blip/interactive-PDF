@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>3C Tools — Access</title>
   <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <link rel="stylesheet" href="fonts.css" />
+  <script src="./vendor/supabase/supabase.js"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -232,11 +230,19 @@
     statusMsg.className   = 'status-msg' + (cls ? ' ' + cls : '');
   }
 
+  // Only addresses on this site are followed after sign-in; anything else goes to the builder.
+  function safeNext(raw) {
+    try {
+      const u = new URL(raw, location.origin);
+      return u.origin === location.origin ? u.href : FALLBACK_URL;
+    } catch (e) { return FALLBACK_URL; }
+  }
+
   function getNextUrl() {
     const stored = sessionStorage.getItem('auth_next');
-    if (stored) { sessionStorage.removeItem('auth_next'); return stored; }
+    if (stored) { sessionStorage.removeItem('auth_next'); return safeNext(stored); }
     const param = new URLSearchParams(location.search).get('next');
-    return param ? decodeURIComponent(param) : FALLBACK_URL;
+    return param ? safeNext(param) : FALLBACK_URL;
   }
 
   function handleAuthorized(session) {
@@ -261,7 +267,7 @@
     btnGithub.disabled = true;
     setStatus('Redirecting to GitHub…', 'loading');
     const nextParam = new URLSearchParams(location.search).get('next');
-    if (nextParam) sessionStorage.setItem('auth_next', decodeURIComponent(nextParam));
+    if (nextParam) sessionStorage.setItem('auth_next', nextParam);
     const { error } = await client.auth.signInWithOAuth({
       provider: 'github',
       options:  { redirectTo: REDIRECT_TO }
